@@ -1,0 +1,130 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #1E3A8A
+skinparam ActorBackgroundColor #DBEAFE
+skinparam NoteBackgroundColor #FEF9C3
+skinparam NoteBorderColor #CA8A04
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam UsecaseBorderColor #1E3A8A
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBackgroundColor #DBEAFE
+skinparam SequenceParticipantBorderColor #1E3A8A
+skinparam PackageBackgroundColor #F1F5F9
+skinparam PackageBorderColor #94A3B8
+skinparam ObjectBackgroundColor #F8FAFC
+skinparam ObjectBorderColor #1E3A8A
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam ComponentBorderColor #1E3A8A
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityDiamondBackgroundColor #FEF9C3
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateBorderColor #1E3A8A
+skinparam dpi 150
+hide circle
+skinparam linetype ortho
+entity app_user {
+ *user_id : BIGINT <<PK>>
+ --
+ name : VARCHAR
+ login : VARCHAR <<unique>>
+ password_hash : VARCHAR
+ role : VARCHAR
+ active : BOOLEAN
+}
+entity customer {
+ *customer_id : BIGINT <<PK>>
+ --
+ last_name, first_name : VARCHAR
+ company_name : VARCHAR
+ address, phone, email : VARCHAR
+ customer_type : VARCHAR
+}
+entity vehicle {
+ *vehicle_id : BIGINT <<PK>>
+ --
+ brand, model : VARCHAR
+ model_year : INT
+ price : DECIMAL(12,2)
+ fuel_type : VARCHAR
+ status : VARCHAR
+ version : BIGINT
+}
+entity car {
+ *vehicle_id : BIGINT <<PK,FK>>
+ --
+ number_of_doors : INT
+ trunk_capacity : INT
+ air_conditioning : BOOLEAN
+}
+entity truck {
+ *vehicle_id : BIGINT <<PK,FK>>
+ --
+ payload : DECIMAL(10,2)
+ number_of_axles : INT
+}
+entity motorcycle {
+ *vehicle_id : BIGINT <<PK,FK>>
+ --
+ engine_capacity : INT
+ motorcycle_type : VARCHAR
+}
+entity promotion {
+ *promotion_id : BIGINT <<PK>>
+ --
+ code : VARCHAR <<unique>>
+ name : VARCHAR
+ discount_rate : DECIMAL(5,2)
+ start_date, end_date : DATE
+ active : BOOLEAN
+}
+entity sale {
+ *sale_id : BIGINT <<PK>>
+ --
+ sale_date : DATE
+ sale_type, status : VARCHAR
+ discount_rate, discount_amount : DECIMAL
+ total_amount, down_payment : DECIMAL
+ number_of_installments : INT
+ customer_id : BIGINT <<FK>>
+ vehicle_id : BIGINT <<FK>>
+ seller_id : BIGINT <<FK>>
+ promotion_id : BIGINT <<FK>>
+}
+entity installment {
+ *installment_id : BIGINT <<PK>>
+ --
+ installment_number : INT
+ due_date : DATE
+ amount : DECIMAL(12,2)
+ status : VARCHAR
+ sale_id : BIGINT <<FK>>
+}
+entity payment {
+ *payment_id : BIGINT <<PK>>
+ --
+ amount : DECIMAL(12,2)
+ payment_date : DATETIME
+ payment_method : VARCHAR
+ payment_type : VARCHAR
+ payment_status : VARCHAR
+ sale_id : BIGINT <<FK>>
+ installment_id : BIGINT <<FK>>
+}
+vehicle ||--o| car
+vehicle ||--o| truck
+vehicle ||--o| motorcycle
+customer ||--o{ sale
+vehicle ||--o{ sale
+app_user ||--o{ sale
+promotion |o--o{ sale
+sale ||--o{ installment
+sale ||--|{ payment
+installment |o--o| payment
+@enduml

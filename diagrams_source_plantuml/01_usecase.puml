@@ -1,0 +1,94 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #1E3A8A
+skinparam ActorBackgroundColor #DBEAFE
+skinparam NoteBackgroundColor #FEF9C3
+skinparam NoteBorderColor #CA8A04
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam UsecaseBorderColor #1E3A8A
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBackgroundColor #DBEAFE
+skinparam SequenceParticipantBorderColor #1E3A8A
+skinparam PackageBackgroundColor #F1F5F9
+skinparam PackageBorderColor #94A3B8
+skinparam ObjectBackgroundColor #F8FAFC
+skinparam ObjectBorderColor #1E3A8A
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam ComponentBorderColor #1E3A8A
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityDiamondBackgroundColor #FEF9C3
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateBorderColor #1E3A8A
+skinparam dpi 150
+left to right direction
+actor "Administrator" as ADM
+actor "Seller" as SEL
+actor "Stock Manager" as STK
+actor "Customer" as CUS
+rectangle "Vehicle Showroom Management System" {
+  usecase "Authenticate" as UC0
+  usecase "Manage users" as UC1
+  usecase "Manage vehicles" as UC2
+  usecase "Add vehicle" as UC2a
+  usecase "Modify vehicle" as UC2b
+  usecase "Delete vehicle" as UC2c
+  usecase "Search / display vehicles" as UC2d
+  usecase "Manage customers" as UC3
+  usecase "Register customer" as UC3a
+  usecase "Update customer" as UC3b
+  usecase "Consult purchase history" as UC3c
+  usecase "Sell a vehicle" as UC4
+  usecase "Cash sale" as UC4a
+  usecase "Credit sale" as UC4b
+  usecase "Check vehicle availability" as UC4c
+  usecase "Calculate final amount" as UC4d
+  usecase "Apply discount / promotion" as UC4e
+  usecase "Manage payments" as UC5
+  usecase "Record payment" as UC5a
+  usecase "Record installment payment" as UC5b
+  usecase "Consult payment history" as UC5c
+  usecase "Manage stock" as UC6
+  usecase "Update vehicle availability" as UC6a
+  usecase "Generate reports" as UC7
+}
+ADM --> UC1
+ADM --> UC7
+SEL --> UC3
+SEL --> UC4
+SEL --> UC5
+SEL --> UC2d
+STK --> UC2
+STK --> UC6
+CUS --> UC4
+UC2a --|> UC2
+UC2b --|> UC2
+UC2c --|> UC2
+UC2d --|> UC2
+UC3a --|> UC3
+UC3b --|> UC3
+UC3c --|> UC3
+UC4a --|> UC4
+UC4b --|> UC4
+UC5a --|> UC5
+UC5b --|> UC5a
+UC5c --|> UC5
+UC4 ..> UC4c : <<include>>
+UC4 ..> UC4d : <<include>>
+UC4 ..> UC6a : <<include>>
+UC4b ..> UC5b : <<include>>
+UC4e ..> UC4 : <<extend>>
+UC1 ..> UC0 : <<include>>
+UC2 ..> UC0 : <<include>>
+UC3 ..> UC0 : <<include>>
+UC4 ..> UC0 : <<include>>
+UC5 ..> UC0 : <<include>>
+UC6 ..> UC0 : <<include>>
+UC7 ..> UC0 : <<include>>
+@enduml

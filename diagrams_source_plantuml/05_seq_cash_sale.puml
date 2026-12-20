@@ -1,0 +1,71 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #1E3A8A
+skinparam ActorBackgroundColor #DBEAFE
+skinparam NoteBackgroundColor #FEF9C3
+skinparam NoteBorderColor #CA8A04
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam UsecaseBorderColor #1E3A8A
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBackgroundColor #DBEAFE
+skinparam SequenceParticipantBorderColor #1E3A8A
+skinparam PackageBackgroundColor #F1F5F9
+skinparam PackageBorderColor #94A3B8
+skinparam ObjectBackgroundColor #F8FAFC
+skinparam ObjectBorderColor #1E3A8A
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam ComponentBorderColor #1E3A8A
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityDiamondBackgroundColor #FEF9C3
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateBorderColor #1E3A8A
+skinparam dpi 150
+autonumber
+actor Seller
+participant ":ConsoleUI" as UI
+participant ":SaleService" as SS
+participant ":Vehicle" as V
+participant ":Promotion" as P
+participant ":Sale" as S
+participant ":Payment" as PAY
+participant ":EntityManager" as EM
+database "MySQL" as DB
+Seller -> UI : select customer, vehicle, discount / promo code
+UI -> SS : cashSale(customerId, vehicleId, sellerId, discount, promoCode)
+SS -> EM : find(Vehicle, id, PESSIMISTIC_WRITE)
+EM --> SS : vehicle
+SS -> V : isAvailable()
+alt vehicle not available (rule 1 and 2)
+  V --> SS : false
+  SS --> UI : BusinessException("Vehicle not available")
+  UI --> Seller : display error
+else vehicle available
+  V --> SS : true
+  opt promo code given
+    SS -> P : isValidOn(today)
+    P --> SS : true
+  end
+  SS -> S ** : new Sale(CASH, customer, vehicle, seller)
+  SS -> S : applyDiscount(rate, promotion)
+  SS -> S : calculateTotal()
+  S -> V : calculateFinalPrice(rate)
+  V --> S : finalAmount
+  SS -> S : confirm()
+  S -> V : changeStatus(SOLD)
+  SS -> PAY ** : new Payment(total, FULL, COMPLETED)
+  SS -> S : addPayment(payment)
+  SS -> S : refreshStatus()  
+  note right of S : status = COMPLETED
+  SS -> EM : persist(sale) (cascade payment)
+  EM -> DB : INSERT sale, payment ; UPDATE vehicle SET status='SOLD'
+  SS --> UI : sale
+  UI --> Seller : "Sale completed - total amount"
+end
+@enduml

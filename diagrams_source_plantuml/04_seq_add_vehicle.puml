@@ -1,0 +1,51 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #1E3A8A
+skinparam ActorBackgroundColor #DBEAFE
+skinparam NoteBackgroundColor #FEF9C3
+skinparam NoteBorderColor #CA8A04
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam UsecaseBorderColor #1E3A8A
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBackgroundColor #DBEAFE
+skinparam SequenceParticipantBorderColor #1E3A8A
+skinparam PackageBackgroundColor #F1F5F9
+skinparam PackageBorderColor #94A3B8
+skinparam ObjectBackgroundColor #F8FAFC
+skinparam ObjectBorderColor #1E3A8A
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam ComponentBorderColor #1E3A8A
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityDiamondBackgroundColor #FEF9C3
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateBorderColor #1E3A8A
+skinparam dpi 150
+autonumber
+actor "Stock Manager" as SM
+participant ":ConsoleUI" as UI
+participant ":VehicleService" as VS
+participant ":Vehicle\n(Car / Truck / Motorcycle)" as V
+participant ":EntityManager" as EM
+database "MySQL" as DB
+SM -> UI : enter vehicle data (type, brand, model, year, price, fuel...)
+UI -> VS : addVehicle(vehicle)
+VS -> VS : validate(price > 0, year, brand, model)
+alt invalid data
+  VS --> UI : BusinessException
+  UI --> SM : display error
+else valid
+  VS -> V : changeStatus(AVAILABLE)
+  VS -> EM : persist(vehicle)
+  EM -> DB : INSERT INTO vehicle + subclass table
+  DB --> EM : generated vehicleId
+  VS --> UI : vehicle
+  UI --> SM : "Vehicle added and available in stock"
+end
+@enduml

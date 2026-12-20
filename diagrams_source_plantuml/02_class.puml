@@ -1,0 +1,207 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #1E3A8A
+skinparam ActorBackgroundColor #DBEAFE
+skinparam NoteBackgroundColor #FEF9C3
+skinparam NoteBorderColor #CA8A04
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam UsecaseBorderColor #1E3A8A
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBackgroundColor #DBEAFE
+skinparam SequenceParticipantBorderColor #1E3A8A
+skinparam PackageBackgroundColor #F1F5F9
+skinparam PackageBorderColor #94A3B8
+skinparam ObjectBackgroundColor #F8FAFC
+skinparam ObjectBorderColor #1E3A8A
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam ComponentBorderColor #1E3A8A
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityDiamondBackgroundColor #FEF9C3
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateBorderColor #1E3A8A
+skinparam dpi 150
+skinparam classAttributeIconSize 0
+hide empty members
+package "Enumerations (value types used by the attributes)" {
+enum VehicleStatus {
+ AVAILABLE
+ RESERVED
+ SOLD
+}
+enum FuelType {
+ PETROL
+ DIESEL
+ LPG
+ HYBRID
+ ELECTRIC
+}
+enum MotorcycleType {
+ SPORT
+ CRUISER
+ SCOOTER
+ TOURING
+ OFF_ROAD
+}
+enum CustomerType {
+ INDIVIDUAL
+ COMPANY
+}
+enum SaleType {
+ CASH
+ CREDIT
+}
+enum SaleStatus {
+ PENDING
+ CONFIRMED
+ COMPLETED
+ CANCELLED
+}
+enum InstallmentStatus {
+ PENDING
+ PAID
+ OVERDUE
+}
+enum PaymentType {
+ FULL
+ DOWN_PAYMENT
+ INSTALLMENT
+}
+enum PaymentMethod {
+ CASH
+ CARD
+ TRANSFER
+ CHEQUE
+}
+enum PaymentStatus {
+ COMPLETED
+ CANCELLED
+}
+enum Role {
+ ADMINISTRATOR
+ SELLER
+ STOCK_MANAGER
+}
+
+}
+
+abstract class Vehicle {
+ - id : Long
+ - brand : String
+ - model : String
+ - year : int
+ - price : BigDecimal
+ - fuelType : FuelType
+ - status : VehicleStatus
+ - version : Long
+ + {abstract} displayInfo() : String
+ + calculateFinalPrice(discountRate : BigDecimal) : BigDecimal
+ + changeStatus(newStatus : VehicleStatus) : void
+ + isAvailable() : boolean
+ + releaseAfterCancelledSale() : void
+}
+class Car {
+ - numberOfDoors : int
+ - trunkCapacity : int
+ - airConditioning : boolean
+ + displayInfo() : String
+}
+class Truck {
+ - payload : BigDecimal
+ - numberOfAxles : int
+ + displayInfo() : String
+}
+class Motorcycle {
+ - engineCapacity : int
+ - motorcycleType : MotorcycleType
+ + displayInfo() : String
+}
+class Customer {
+ - customerId : Long
+ - lastName : String
+ - firstName : String
+ - companyName : String
+ - address : String
+ - phone : String
+ - email : String
+ - type : CustomerType
+ + getFullName() : String
+ + isCompany() : boolean
+ + displayInfo() : String
+}
+class Sale {
+ - saleId : Long
+ - saleDate : LocalDate
+ - saleType : SaleType
+ - status : SaleStatus
+ - discountRate : BigDecimal
+ - discountAmount : BigDecimal
+ - totalAmount : BigDecimal
+ - downPayment : BigDecimal
+ - numberOfInstallments : int
+ + applyDiscount(rate : BigDecimal, promo : Promotion) : void
+ + calculateTotal() : BigDecimal
+ + generateInstallments(firstDueDate : LocalDate) : void
+ + confirm() : void
+ + cancel() : void
+ + addPayment(p : Payment) : void
+ + getTotalPaid() : BigDecimal
+ + getRemainingAmount() : BigDecimal
+ + refreshStatus() : void
+}
+class Installment {
+ - installmentId : Long
+ - installmentNumber : int
+ - dueDate : LocalDate
+ - amount : BigDecimal
+ - status : InstallmentStatus
+ + markAsPaid() : void
+ + isOverdue(today : LocalDate) : boolean
+}
+class Payment {
+ - paymentId : Long
+ - amount : BigDecimal
+ - paymentDate : LocalDateTime
+ - method : PaymentMethod
+ - type : PaymentType
+ - status : PaymentStatus
+ + getDetails() : String
+}
+class Promotion {
+ - promotionId : Long
+ - code : String
+ - name : String
+ - discountRate : BigDecimal
+ - startDate : LocalDate
+ - endDate : LocalDate
+ - active : boolean
+ + isValidOn(date : LocalDate) : boolean
+}
+class User {
+ - userId : Long
+ - name : String
+ - login : String
+ - passwordHash : String
+ - role : Role
+ - active : boolean
+ + setPassword(raw : String) : void
+ + authenticate(raw : String) : boolean
+ + deactivate() : void
+}
+Vehicle <|-- Car
+Vehicle <|-- Truck
+Vehicle <|-- Motorcycle
+Customer "1" -- "0..*" Sale : buys >
+Vehicle "1" -- "0..*" Sale : sold in >
+User "1" -- "0..*" Sale : registers >
+Promotion "0..1" -- "0..*" Sale : applied to >
+Sale "1" *-- "0..*" Installment : schedule
+Sale "1" *-- "0..*" Payment : payments
+Installment "0..1" -- "0..1" Payment : settled by >
+@enduml

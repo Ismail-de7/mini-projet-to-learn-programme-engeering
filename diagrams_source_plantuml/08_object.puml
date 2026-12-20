@@ -1,0 +1,136 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #1E3A8A
+skinparam ActorBackgroundColor #DBEAFE
+skinparam NoteBackgroundColor #FEF9C3
+skinparam NoteBorderColor #CA8A04
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam UsecaseBorderColor #1E3A8A
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBackgroundColor #DBEAFE
+skinparam SequenceParticipantBorderColor #1E3A8A
+skinparam PackageBackgroundColor #F1F5F9
+skinparam PackageBorderColor #94A3B8
+skinparam ObjectBackgroundColor #F8FAFC
+skinparam ObjectBorderColor #1E3A8A
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam ComponentBorderColor #1E3A8A
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityDiamondBackgroundColor #FEF9C3
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateBorderColor #1E3A8A
+skinparam dpi 150
+object "c1 : Customer" as c1 {
+ customerId = 1
+ lastName = "Benali"
+ firstName = "Karim"
+ phone = "0550123456"
+ type = INDIVIDUAL
+}
+object "u1 : User" as u1 {
+ userId = 2
+ name = "Sofiane Mansouri"
+ login = "seller1"
+ role = SELLER
+ active = true
+}
+object "v1 : Car" as v1 {
+ id = 1
+ brand = "Toyota"
+ model = "Corolla"
+ year = 2024
+ price = 3200000.00
+ fuelType = PETROL
+ status = SOLD
+ numberOfDoors = 4
+}
+object "v2 : Motorcycle" as v2 {
+ id = 2
+ brand = "Yamaha"
+ model = "MT-07"
+ year = 2025
+ price = 1450000.00
+ status = AVAILABLE
+ engineCapacity = 689
+}
+object "v3 : Truck" as v3 {
+ id = 3
+ brand = "Isuzu"
+ model = "NQR"
+ year = 2023
+ price = 6800000.00
+ status = AVAILABLE
+ payload = 5000.00
+}
+object "promo1 : Promotion" as promo1 {
+ code = "WINTER2026"
+ discountRate = 5.00
+ startDate = 2026-12-01
+ endDate = 2027-01-31
+}
+object "s1 : Sale" as s1 {
+ saleId = 1
+ saleDate = 2026-12-15
+ saleType = CREDIT
+ status = CONFIRMED
+ discountRate = 5.00
+ discountAmount = 160000.00
+ totalAmount = 3040000.00
+ downPayment = 640000.00
+ numberOfInstallments = 4
+}
+object "i1 : Installment" as i1 {
+installmentNumber = 1
+ dueDate = 2027-01-15
+ amount = 600000.00
+ status = PAID
+}
+object "i2 : Installment" as i2 {
+installmentNumber = 2
+ dueDate = 2027-02-15
+ amount = 600000.00
+ status = PENDING
+}
+object "i3 : Installment" as i3 {
+installmentNumber = 3
+ dueDate = 2027-03-15
+ amount = 600000.00
+ status = PENDING
+}
+object "i4 : Installment" as i4 {
+installmentNumber = 4
+ dueDate = 2027-04-15
+ amount = 600000.00
+ status = PENDING
+}
+object "p1 : Payment" as p1 {
+ amount = 640000.00
+ type = DOWN_PAYMENT
+ method = CASH
+ status = COMPLETED
+}
+object "p2 : Payment" as p2 {
+ amount = 600000.00
+ type = INSTALLMENT
+ method = TRANSFER
+ status = COMPLETED
+}
+c1 -- s1 : buys
+v1 -- s1 : sold in
+u1 -- s1 : registers
+promo1 -- s1 : applied to
+s1 *-- i1
+s1 *-- i2
+s1 *-- i3
+s1 *-- i4
+s1 *-- p1
+s1 *-- p2
+i1 -- p2 : settled by
+@enduml

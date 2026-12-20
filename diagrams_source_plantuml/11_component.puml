@@ -1,0 +1,72 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #1E3A8A
+skinparam ActorBackgroundColor #DBEAFE
+skinparam NoteBackgroundColor #FEF9C3
+skinparam NoteBorderColor #CA8A04
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam UsecaseBorderColor #1E3A8A
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBackgroundColor #DBEAFE
+skinparam SequenceParticipantBorderColor #1E3A8A
+skinparam PackageBackgroundColor #F1F5F9
+skinparam PackageBorderColor #94A3B8
+skinparam ObjectBackgroundColor #F8FAFC
+skinparam ObjectBorderColor #1E3A8A
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam ComponentBorderColor #1E3A8A
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityDiamondBackgroundColor #FEF9C3
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateBorderColor #1E3A8A
+skinparam dpi 150
+package "Presentation" {
+  [ConsoleUI / Main] as UI
+}
+package "Business layer (com.showroom.service)" {
+  [VehicleService] as VS
+  [CustomerService] as CS
+  [SaleService] as SS
+  [PaymentService] as PS
+  [ReportService] as RS
+  [UserService] as US
+  [PromotionService] as PRS
+}
+package "Domain model (com.showroom.model)" {
+  [Entities + Enums] as M
+}
+package "Persistence (com.showroom.util)" {
+  [JpaUtil] as JU
+  [JPA / Hibernate ORM] as ORM
+}
+database "MySQL / PostgreSQL" as DB
+UI --> VS
+UI --> CS
+UI --> SS
+UI --> PS
+UI --> RS
+UI --> US
+SS --> PRS
+SS ..> M
+VS ..> M
+CS ..> M
+PS ..> M
+US ..> M
+VS --> JU
+CS --> JU
+SS --> JU
+PS --> JU
+RS --> JU
+US --> JU
+PRS --> JU
+JU --> ORM
+M ..> ORM : mapped by annotations
+ORM --> DB : JDBC
+@enduml

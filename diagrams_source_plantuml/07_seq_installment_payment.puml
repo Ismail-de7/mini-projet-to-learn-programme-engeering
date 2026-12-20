@@ -1,0 +1,62 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #1E3A8A
+skinparam ActorBackgroundColor #DBEAFE
+skinparam NoteBackgroundColor #FEF9C3
+skinparam NoteBorderColor #CA8A04
+skinparam ClassBackgroundColor #F8FAFC
+skinparam ClassBorderColor #1E3A8A
+skinparam ClassHeaderBackgroundColor #DBEAFE
+skinparam UsecaseBackgroundColor #EFF6FF
+skinparam UsecaseBorderColor #1E3A8A
+skinparam SequenceLifeLineBorderColor #64748B
+skinparam SequenceParticipantBackgroundColor #DBEAFE
+skinparam SequenceParticipantBorderColor #1E3A8A
+skinparam PackageBackgroundColor #F1F5F9
+skinparam PackageBorderColor #94A3B8
+skinparam ObjectBackgroundColor #F8FAFC
+skinparam ObjectBorderColor #1E3A8A
+skinparam ComponentBackgroundColor #EFF6FF
+skinparam ComponentBorderColor #1E3A8A
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityBorderColor #1E3A8A
+skinparam ActivityDiamondBackgroundColor #FEF9C3
+skinparam StateBackgroundColor #EFF6FF
+skinparam StateBorderColor #1E3A8A
+skinparam dpi 150
+autonumber
+actor Seller
+participant ":ConsoleUI" as UI
+participant ":PaymentService" as PS
+participant ":Sale" as S
+participant ":Installment" as I
+participant ":Payment" as PAY
+participant ":EntityManager" as EM
+database "MySQL" as DB
+Seller -> UI : saleId, installmentId, amount, method
+UI -> PS : payInstallment(saleId, installmentId, amount, method)
+PS -> EM : find(Sale, saleId)
+EM --> PS : sale
+alt sale unknown or not a credit sale
+  PS --> UI : BusinessException
+else sale found
+  PS -> EM : find(Installment, installmentId)
+  EM --> PS : installment
+  alt installment of another sale / already paid / wrong amount
+    PS --> UI : BusinessException
+  else valid
+    PS -> PAY ** : new Payment(amount, INSTALLMENT, COMPLETED)
+    PS -> I : markAsPaid()
+    PS -> S : addPayment(payment)
+    PS -> S : refreshStatus()
+    note right of S : COMPLETED when remaining = 0
+    PS -> EM : persist(payment)
+    EM -> DB : INSERT payment ; UPDATE installment, sale
+    PS --> UI : payment
+    UI --> Seller : "Payment recorded, remaining amount"
+  end
+end
+@enduml
